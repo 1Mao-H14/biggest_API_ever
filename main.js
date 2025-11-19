@@ -3,17 +3,64 @@ const express = require('express')
 const app  = express()
 
 
+app.use(express.json());
 
-app.use(express.json())
+
+
 
 app.get('/products', (req, res)=>{
+    console.log('im in the /products route')
     res.json(products)
 })
 
+///
+
+app.get('/products/search', (req, res)=>{
+    console.log('im in the reaserch route')
+    console.log(req.query)
+    let fil = [...products]
+    console.log('cheking the array ', fil)
+    const { q , minPrice, maxPrice } = req.query
+    console.log("checking the query",q)
+        if(q){
+            // another implementation of filter 
+            let arr = []
+            for (let x of fil){
+                if(x['name'] === q.trim()){
+                    arr.push(x)
+                }
+            }
+            fil = arr
+        }
+
+        if(minPrice){
+            // the presence of q
+            let arr = []
+            for (let x of fil){
+                if ( x['price'] > Number(minPrice) ){
+                    arr.push(x)
+                }
+            }
+            fil = arr
+        }
+
+        if(maxPrice){
+            let arr = []
+            for (let x of fil){
+                if ( x['price'] < Number(maxPrice) ){
+                    arr.push(x)
+                }
+            }
+            fil = arr
+        }
+        res.json(fil)
+
+})
 
 ///
 
-app.get('/products/:id',(req, res) => {
+app.get('/products/:id', (req, res) => {
+    console.log('im in the /products/:id 1 route')
     let pid = Number(req.params.id)
     console.log(pid)
     let resu = products.filter(e => e.id === pid)
@@ -22,46 +69,23 @@ app.get('/products/:id',(req, res) => {
 
 ///
 
-app.get('/products/search', (req, res)=>{
-    console.log(req.query)
-    let fil = [...req.query]
-    console.log('cheking the array ', fil)
-    const { q, minPrice, maxPrice } = req.query
-    console.log("checking the query",q)
-        if(q){
-            for (let x of fil){
-                if(x['name'] === q){
-                    fil = x
-                }
-            }
-        }
-
-        if(minPrice){
-            // the presence of q
-            for (let x of fil){
-                if ( x['price'] > minPrice ){
-                    fil.push(x)
-                }
-            }
-        }
-
-        if(maxPrice){
-            for (let x of fil){
-                if ( x['price'] > minPrice ){
-                    fil.push(x)
-                }
-            }
-        }
-        res.json(fil)
-
-})
 
 app.post('/products',(req, res) => {
+    console.log('im in the post route')
     // assuming thats we are going to send an object
     let prod = req.body
-    le = products.length() - 1
-    max_id = products[le]['id'] + 1
+    // checking prod
+    console.log('checking prod', prod)
+    // checking le
+    let le = products.length - 1
+    console.log('checking le', le)
+    // checking max id
+    let max_id = products[le]['id'] + 1
+    console.log('checking max id',max_id)
+    // checking prod
     prod['id'] = max_id
+    console.log(prod)
+    //
     products.push(prod)
     //a response showing the product been created
     res.json(products)
@@ -69,6 +93,7 @@ app.post('/products',(req, res) => {
 
 
 app.put('/products/:id', (req, res) => {
+    console.log('im in the put route')
     detailes = req.body
     const {id} = req.params
     for (let i in products){
