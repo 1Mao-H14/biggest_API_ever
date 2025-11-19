@@ -16,12 +16,11 @@ app.get('/products', (req, res)=>{
 ///
 
 app.get('/products/search', (req, res)=>{
-    console.log('im in the reaserch route')
-    console.log(req.query)
     let fil = [...products]
     console.log('cheking the array ', fil)
+
     const { q , minPrice, maxPrice } = req.query
-    console.log("checking the query",q)
+
         if(q){
             // another implementation of filter 
             let arr = []
@@ -60,9 +59,7 @@ app.get('/products/search', (req, res)=>{
 ///
 
 app.get('/products/:id', (req, res) => {
-    console.log('im in the /products/:id 1 route')
     let pid = Number(req.params.id)
-    console.log(pid)
     let resu = products.filter(e => e.id === pid)
     res.json(resu)
 })
@@ -71,20 +68,15 @@ app.get('/products/:id', (req, res) => {
 
 
 app.post('/products',(req, res) => {
-    console.log('im in the post route')
     // assuming thats we are going to send an object
     let prod = req.body
     // checking prod
-    console.log('checking prod', prod)
     // checking le
     let le = products.length - 1
-    console.log('checking le', le)
     // checking max id
     let max_id = products[le]['id'] + 1
-    console.log('checking max id',max_id)
     // checking prod
     prod['id'] = max_id
-    console.log(prod)
     //
     products.push(prod)
     //a response showing the product been created
@@ -93,32 +85,30 @@ app.post('/products',(req, res) => {
 
 
 app.put('/products/:id', (req, res) => {
-    console.log('im in the put route')
     detailes = req.body
     const {id} = req.params
     for (let i in products){
-        if (products[i]['id'] === id){
+        if (products[i]['id'] === Number(id)){
             for ( let [key, val] of Object.entries(detailes) ){
                 products[i][key] = val
             }
         }
-    } 
+    }
+
+    res.json(products)
 
 })
 
 
 app.delete('/products/:id',(req, res) => {
     let id = req.params.id
-    products.forEach(e => {
-        if (e['id']===id){
-            delete products[e]
-            res.json(products)
-        }else{
-            res.send('cant find the elemrnt')
+    console.log('here the id',id)
+    products.forEach((e, idx) => {
+        if (e['id'] === Number(id)){
+            delete products[idx]
         }
-        
-    });
-
+    })
+    res.json(products)
 })
 
 PORT=3000
